@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>V2.1 Calculator — DrinkX Coffee 2050</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23201814'/%3E%3Cpath d='M18 22h22v18a10 10 0 0 1-10 10h-2a10 10 0 0 1-10-10V22Z' fill='%23d2a064'/%3E%3Cpath d='M40 27h5a6 6 0 0 1 0 12h-5' fill='none' stroke='%23f1e4c8' stroke-width='4'/%3E%3Cpath d='M22 14c0 4 4 4 4 8M32 12c0 5 4 5 4 10' stroke='%23a8e7ba' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;700;800&family=Michroma&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: oklch(17% 0.025 64);
+      --panel: oklch(24% 0.028 64);
+      --panel-2: oklch(29% 0.034 68);
+      --paper: oklch(91% 0.026 78);
+      --paper-2: oklch(84% 0.035 78);
+      --ink: oklch(94% 0.018 78);
+      --muted: oklch(74% 0.028 78);
+      --soft: oklch(61% 0.038 70);
+      --coffee: oklch(47% 0.09 55);
+      --copper: oklch(70% 0.13 55);
+      --foam: oklch(88% 0.055 86);
+      --mint: oklch(75% 0.12 150);
+      --danger: oklch(70% 0.16 28);
+      --line: color-mix(in oklch, var(--foam) 18%, transparent);
+      --radius: 8px;
+      --space-xs: 4px;
+      --space-sm: 8px;
+      --space-md: 12px;
+      --space-lg: 16px;
+      --space-xl: 24px;
+      --space-2xl: 32px;
+      --space-3xl: 48px;
+      --shadow: 0 26px 80px rgba(0, 0, 0, .34);
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      min-height: 100%;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px),
+        linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+        var(--bg);
+      background-size: 44px 44px;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Geologica", ui-sans-serif, system-ui, sans-serif;
+      letter-spacing: 0;
+    }
+
+    button, input, select { font: inherit; }
+
+    .shell {
+      width: min(1480px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: clamp(20px, 4vw, 56px) 0 48px;
+      display: grid;
+      gap: var(--space-2xl);
+    }
+
+    .hero {
+      min-height: min(760px, calc(100vh - 40px));
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(360px, 520px);
+      align-items: stretch;
+      gap: var(--space-2xl);
+    }
+
+    .hero-copy {
+      display: grid;
+      align-content: center;
+      gap: var(--space-xl);
+      padding: clamp(20px, 4vw, 56px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(130deg, color-mix(in oklch, var(--panel) 95%, black), color-mix(in oklch, var(--coffee) 28%, var(--panel))),
+        var(--panel);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero-copy::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(115deg, transparent 0 58%, rgba(255,255,255,.06) 58% 59%, transparent 59% 100%),
+        repeating-linear-gradient(90deg, transparent 0 22px, rgba(255,255,255,.035) 22px 23px);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      color: var(--copper);
+      font-family: "Michroma", ui-sans-serif, system-ui, sans-serif;
+      font-size: .72rem;
+      line-height: 1.4;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 13ch;
+      font-size: clamp(3.1rem, 8vw, 8.2rem);
+      line-height: .95;
+      letter-spacing: 0;
+      font-weight: 800;
+      color: var(--foam);
+      position: relative;
+      z-index: 1;
+    }
+
+    .lead {
+      margin: 0;
+      max-width: 64ch;
+      color: var(--muted);
+      font-size: clamp(1rem, 1.4vw, 1.22rem);
+      line-height: 1.65;
+      position: relative;
+      z-index: 1;
+    }
+
+    .top-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+      position: relative;
+      z-index: 1;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      padding: var(--space-lg);
+      background: rgba(255,255,255,.045);
+      min-height: 112px;
+      display: grid;
+      align-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .metric b {
+      font-size: clamp(1.35rem, 2.6vw, 2.35rem);
+      line-height: 1;
+      color: var(--foam);
+      word-break: break-word;
+    }
+
+    .metric span {
+      color: var(--soft);
+      font-size: .76rem;
+      text-transform: uppercase;
+      line-height: 1.35;
+    }
+
+    .machine {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(180deg, color-mix(in oklch, var(--paper) 12%, transparent), transparent 38%),
+        color-mix(in oklch, var(--panel-2) 86%, black);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      min-height: 620px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding: clamp(18px, 3vw, 32px);
+    }
+
+    .machine::before {
+      content: "";
+      position: absolute;
+      width: 64%;
+      height: 74%;
+      right: 10%;
+      top: 13%;
+      border: 1px solid color-mix(in oklch, var(--foam) 24%, transparent);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.11), rgba(255,255,255,.015)),
+        repeating-linear-gradient(0deg, transparent 0 23px, rgba(255,255,255,.04) 23px 24px);
+      transform: skewX(-2deg);
+    }
+
+    .machine-screen {
+      width: 54%;
+      min-width: 240px;
+      margin-left: auto;
+      border: 1px solid color-mix(in oklch, var(--mint) 46%, transparent);
+      background: oklch(20% 0.04 154 / .72);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      position: relative;
+      z-index: 1;
+    }
+
+    .screen-row {
+      height: 12px;
+      background: color-mix(in oklch, var(--mint) 42%, transparent);
+    }
+
+    .screen-row:nth-child(2) { width: 74%; }
+    .screen-row:nth-child(3) { width: 46%; background: color-mix(in oklch, var(--copper) 62%, transparent); }
+
+    .machine-title {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-lg);
+    }
+
+    .machine-title strong {
+      font-family: "Michroma", ui-sans-serif, system-ui, sans-serif;
+      font-size: .9rem;
+      color: var(--foam);
+    }
+
+    .machine-title small { color: var(--soft); }
+
+    .machine-base {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .tap {
+      width: 88px;
+      height: 112px;
+      margin: 0 auto;
+      border: 1px solid var(--line);
+      border-bottom: 0;
+      display: grid;
+      place-items: end center;
+      padding-bottom: 10px;
+      background: rgba(255,255,255,.04);
+    }
+
+    .tap::after {
+      content: "";
+      width: 14px;
+      height: 42px;
+      background: linear-gradient(var(--copper), transparent);
+    }
+
+    .cup {
+      width: 142px;
+      height: 70px;
+      margin: 0 auto;
+      border: 1px solid var(--line);
+      border-top: 5px solid var(--foam);
+      background: color-mix(in oklch, var(--coffee) 30%, transparent);
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      background: color-mix(in oklch, var(--panel) 82%, black);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .panel-head {
+      padding: var(--space-xl);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-lg);
+    }
+
+    .panel-head h2, .panel-head h3 {
+      margin: 0;
+      color: var(--foam);
+      font-size: clamp(1.35rem, 2vw, 2rem);
+      line-height: 1.15;
+    }
+
+    .panel-head p {
+      margin: var(--space-sm) 0 0;
+      max-width: 72ch;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .model-grid {
+      padding: var(--space-xl);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .model-card {
+      appearance: none;
+      cursor: pointer;
+      color: var(--ink);
+      text-align: left;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.045);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      min-height: 220px;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+
+    .model-card:hover { transform: translateY(-2px); border-color: color-mix(in oklch, var(--copper) 70%, var(--line)); }
+    .model-card.active { background: color-mix(in oklch, var(--coffee) 32%, transparent); border-color: var(--copper); }
+
+    .model-card strong {
+      color: var(--foam);
+      font-size: 1.35rem;
+      display: block;
+    }
+
+    .model-card em {
+      color: var(--copper);
+      font-style: normal;
+      font-size: .82rem;
+      line-height: 1.4;
+    }
+
+    .model-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: .9rem;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: auto;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      color: var(--foam);
+      padding: 5px 8px;
+      font-size: .72rem;
+      background: rgba(255,255,255,.04);
+    }
+
+    .calculator-grid {
+      display: grid;
+      grid-template-columns: minmax(330px, 420px) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .controls {
+      display: grid;
+      gap: var(--space-md);
+      padding: var(--space-xl);
+      position: sticky;
+      top: 16px;
+    }
+
+    .field {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    label {
+      color: var(--muted);
+      font-size: .86rem;
+      line-height: 1.35;
+    }
+
+    input, select {
+      width: 100%;
+      color: var(--foam);
+      background: oklch(18% 0.025 64);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 12px 12px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--copper);
+      box-shadow: 0 0 0 3px color-mix(in oklch, var(--copper) 22%, transparent);
+    }
+
+    .split-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-md);
+    }
+
+    .results {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-xl);
+    }
+
+    .result-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .tile {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      padding: var(--space-lg);
+      min-height: 132px;
+      display: grid;
+      align-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .tile span {
+      color: var(--soft);
+      font-size: .78rem;
+      text-transform: uppercase;
+      line-height: 1.35;
+    }
+
+    .tile b {
+      color: var(--foam);
+      font-size: clamp(1.25rem, 2vw, 2rem);
+      line-height: 1.05;
+      word-break: break-word;
+    }
+
+    .positive { color: var(--mint) !important; }
+    .negative { color: var(--danger) !important; }
+
+    .comparison {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .table-card {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.035);
+    }
+
+    .table-card h4 {
+      margin: 0;
+      padding: var(--space-lg);
+      border-bottom: 1px solid var(--line);
+      color: var(--foam);
+      font-size: 1rem;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-lg);
+      padding: 11px var(--space-lg);
+      border-bottom: 1px solid color-mix(in oklch, var(--line) 60%, transparent);
+    }
+
+    .row:last-child { border-bottom: 0; }
+    .row span { color: var(--muted); }
+    .row b { color: var(--foam); text-align: right; }
+
+    .chart-wrap {
+      height: 420px;
+      border: 1px solid var(--line);
+      background: oklch(15% 0.02 64 / .72);
+      padding: var(--space-lg);
+    }
+
+    .note {
+      margin: 0;
+      color: var(--soft);
+      font-size: .82rem;
+      line-height: 1.55;
+    }
+
+    .source {
+      display: grid;
+      gap: var(--space-md);
+      padding: var(--space-xl);
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .source strong { color: var(--foam); }
+
+    @media (max-width: 1100px) {
+      .hero, .calculator-grid { grid-template-columns: 1fr; }
+      .machine { min-height: 520px; }
+      .model-grid, .result-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .controls { position: static; }
+    }
+
+    @media (max-width: 680px) {
+      .shell { width: min(100% - 20px, 1480px); padding-top: 10px; }
+      .hero-copy { padding: 24px; }
+      .machine { min-height: 430px; }
+      .machine-screen { width: 74%; min-width: 0; }
+      .top-metrics, .model-grid, .result-strip, .comparison, .split-fields { grid-template-columns: 1fr; }
+      .panel-head { flex-direction: column; }
+      h1 { font-size: clamp(2.65rem, 18vw, 4.2rem); }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">DrinkX V2.1 Calculator · Coffee 2050</div>
+        <h1>ROI of autonomous coffee.</h1>
+        <p class="lead">
+          Калькулятор сравнивает парк классических кофемашин с DrinkX, показывает окупаемость, Cash Flow, влияние модели S100-S400 и операционные преимущества self-service станции.
+        </p>
+        <div class="top-metrics" aria-label="Ключевые показатели">
+          <div class="metric">
+            <span>Доп. прибыль DrinkX / месяц</span>
+            <b id="m-profit">—</b>
+          </div>
+          <div class="metric">
+            <span>Разница окупаемости</span>
+            <b id="m-payback">—</b>
+          </div>
+          <div class="metric">
+            <span>3-летний эффект</span>
+            <b id="m-three">—</b>
+          </div>
+        </div>
+      </div>
+      <aside class="machine" aria-label="Coffee 2050 visual">
+        <div class="machine-title">
+          <strong>COFFEE 2050</strong>
+          <small id="hero-model">S100</small>
+        </div>
+        <div class="machine-screen" aria-hidden="true">
+          <div class="screen-row"></div>
+          <div class="screen-row"></div>
+          <div class="screen-row"></div>
+        </div>
+        <div class="machine-base" aria-hidden="true">
+          <div class="tap"></div>
+          <div class="cup"></div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="panel" aria-labelledby="models-title">
+      <div class="panel-head">
+        <div>
+          <h2 id="models-title">Выбор модели DrinkX</h2>
+          <p>Информация взята из локальных файлов по S100, S200, S300 и S400. При выборе модели обновляются конфигурация, описание и базовая CAPEX-цена в калькуляторе.</p>
+        </div>
+        <p class="note">Для S200 и S300 цена в источниках не указана, поэтому это редактируемая проектная гипотеза. S400 использует цену из локального product_s400.md.</p>
+      </div>
+      <div id="model-grid" class="model-grid"></div>
+    </section>
+
+    <section class="panel calculator-grid" aria-labelledby="calc-title">
+      <form class="controls" id="controls">
+        <div>
+          <div class="eyebrow">Financial console</div>
+          <h2 id="calc-title" style="margin:8px 0 0;color:var(--foam);font-size:1.8rem">Параметры расчёта</h2>
+        </div>
+
+        <div class="field">
+          <label for="model">Модель DrinkX</label>
+          <select id="model" name="model"></select>
+        </div>
+
+        <div class="split-fields">
+          <div class="field">
+            <label for="parkSize">Парк, шт.</label>
+            <input id="parkSize" type="number" min="1" value="50">
+          </div>
+          <div class="field">
+            <label for="cupsPerDay">Чашек / день / точка</label>
+            <input id="cupsPerDay" type="number" min="1" value="50">
+          </div>
+        </div>
+
+        <div class="split-fields">
+          <div class="field">
+            <label for="stdBasePrice">CAPEX классической машины, ₽</label>
+            <input id="stdBasePrice" type="number" min="0" value="700000">
+          </div>
+          <div class="field">
+            <label for="drxBasePrice">CAPEX DrinkX, ₽</label>
+            <input id="drxBasePrice" type="number" min="0" value="1200000">
+          </div>
+        </div>
+
+        <div class="split-fields">
+          <div class="field">
+            <label for="stdOpex">OPEX классической точки / мес., ₽</label>
+            <input id="stdOpex" type="number" min="0" value="9500">
+          </div>
+          <div class="field">
+            <label for="drxOpex">OPEX DrinkX точки / мес., ₽</label>
+            <input id="drxOpex" type="number" min="0" value="3500">
+          </div>
+        </div>
+
+        <div class="split-fields">
+          <div class="field">
+            <label for="priceAmericano">Цена американо, ₽</label>
+            <input id="priceAmericano" type="number" min="0" value="150">
+          </div>
+          <div class="field">
+            <label for="priceMilk">Цена молочного напитка, ₽</label>
+            <input id="priceMilk" type="number" min="0" value="200">
+          </div>
+        </div>
+
+        <div class="split-fields">
+          <div class="field">
+            <label for="milkShare">Доля молочных, %</label>
+            <input id="milkShare" type="number" min="0" max="100" value="70">
+          </div>
+          <div class="field">
+            <label for="stdFraud">Фрод классической машины, %</label>
+            <input id="stdFraud" type="number" min="0" max="100" value="25">
+          </div>
+        </div>
+
+        <div class="split-fields">
+          <div class="field">
+            <label for="stdCoffeePrice">Зерно, ₽/кг</label>
+            <input id="stdCoffeePrice" type="number" min="0" value="1500">
+          </div>
+          <div class="field">
+            <label for="drxConcentratePrice">Концентрат DrinkX, ₽/л</label>
+            <input id="drxConcentratePrice" type="number" min="0" value="533.33">
+          </div>
+        </div>
+
+        <div class="split-fields">
+          <div class="field">
+            <label for="milkPrice">Молоко, ₽/л</label>
+            <input id="milkPrice" type="number" min="0" value="80">
+          </div>
+          <div class="field">
+            <label for="milkDose">Молоко на порцию, мл</label>
+            <input id="milkDose" type="number" min="0" value="180">
+          </div>
+        </div>
+
+        <p class="note">Скидка за объём применяется как в исходном калькуляторе: 5% от 10 машин, 10% от 50 машин.</p>
+      </form>
+
+      <div class="results">
+        <div class="result-strip">
+          <div class="tile">
+            <span>CAPEX DrinkX park</span>
+            <b id="r-capex">—</b>
+          </div>
+          <div class="tile">
+            <span>Средняя маржа DrinkX</span>
+            <b id="r-margin">—</b>
+          </div>
+          <div class="tile">
+            <span>Прибыль DrinkX / мес.</span>
+            <b id="r-profit">—</b>
+          </div>
+          <div class="tile">
+            <span>Окупаемость DrinkX</span>
+            <b id="r-payback">—</b>
+          </div>
+        </div>
+
+        <div class="comparison">
+          <div class="table-card">
+            <h4>Обычная кофемашина</h4>
+            <div class="row"><span>CAPEX парка</span><b id="std-capex">—</b></div>
+            <div class="row"><span>Себестоимость чашки</span><b id="std-cost">—</b></div>
+            <div class="row"><span>Маржа чашки</span><b id="std-margin">—</b></div>
+            <div class="row"><span>Прибыль / мес.</span><b id="std-profit">—</b></div>
+            <div class="row"><span>Окупаемость</span><b id="std-payback">—</b></div>
+          </div>
+          <div class="table-card">
+            <h4 id="drx-card-title">DrinkX S100</h4>
+            <div class="row"><span>Меню</span><b id="drx-menu">—</b></div>
+            <div class="row"><span>Производительность</span><b>до 110 напитков/час</b></div>
+            <div class="row"><span>Концентраты</span><b id="drx-concentrates">—</b></div>
+            <div class="row"><span>Сиропы</span><b id="drx-syrups">—</b></div>
+            <div class="row"><span>Формат</span><b id="drx-position">—</b></div>
+          </div>
+        </div>
+
+        <div class="chart-wrap">
+          <canvas id="cashflow"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="source-title">
+      <div class="panel-head">
+        <div>
+          <h3 id="source-title">Что изменено относительно исходного проекта</h3>
+          <p>Сохранена логика ROI/Cash Flow, но интерфейс пересобран как отдельный проект V2.1 с модельным выбором DrinkX и новым дизайном Coffee 2050.</p>
+        </div>
+      </div>
+      <div class="source">
+        <p><strong>Источник моделей:</strong> product_s100.md, product_s200.md, product_s300.md, product_s400.md из папки “Новая папка”.</p>
+        <p><strong>Финансовая оговорка:</strong> значения CAPEX/OPEX и цены ингредиентов можно менять вручную. Для S200/S300 цена в локальных материалах не была указана, поэтому предзаданные значения являются рабочей гипотезой, а не подтверждённым прайсом.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const models = {
+      s100: {
+        id: "s100",
+        name: "S100",
+        role: "Entry model · focused configuration",
+        line: "High-volume coffee. One milk. Zero complexity.",
+        target: "Офисы, коворкинги, локации с высоким объёмом и простым меню",
+        price: 1200000,
+        priceNote: "из исходного калькулятора как базовая гипотеза",
+        milk: "1 тип · до 40 л",
+        concentrates: "1 кофе",
+        syrups: "3 позиции",
+        position: "Фокусированная high-volume конфигурация",
+        chips: ["1 milk", "3 syrups", "110/h"]
+      },
+      s200: {
+        id: "s200",
+        name: "S200",
+        role: "Mid-entry model · versatile menu",
+        line: "Coffee and tea. Two milks. Five flavours. One station.",
+        target: "Отели, коворкинги, средние офисы, локации с кофе и чаем",
+        price: 1350000,
+        priceNote: "редактируемая проектная гипотеза",
+        milk: "2 типа",
+        concentrates: "1 кофе + 1 чай",
+        syrups: "5 позиций",
+        position: "Первая конфигурация с чайным и dual-milk меню",
+        chips: ["2 milks", "tea", "5 syrups"]
+      },
+      s300: {
+        id: "s300",
+        name: "S300",
+        role: "Pre-flagship model · advanced variety",
+        line: "Three milks, three teas, eight flavours.",
+        target: "Активные кафе, офисы, retail, сезонные меню",
+        price: 1500000,
+        priceNote: "редактируемая проектная гипотеза",
+        milk: "3 типа",
+        concentrates: "1 кофе + 2 чая",
+        syrups: "8 позиций",
+        position: "Широкое меню до флагманского уровня",
+        chips: ["3 milks", "2 teas", "8 syrups"]
+      },
+      s400: {
+        id: "s400",
+        name: "S400",
+        role: "Flagship configuration · retail scale",
+        line: "Complete beverage menu at retail scale.",
+        target: "АЗС, supermarket chains, high-traffic retail",
+        price: 1629000,
+        priceNote: "из product_s400.md",
+        milk: "до 4 типов · до 19 л",
+        concentrates: "до 12 л кофе",
+        syrups: "до 10 бутылок по 1.5 л",
+        position: "Флагманская автономная станция для high-traffic retail",
+        chips: ["4 milks", "10 syrups", "retail"]
+      }
+    };
+
+    const refs = {};
+    let selectedModel = "s100";
+    let chart;
+
+    const money = value => new Intl.NumberFormat("ru-RU", {
+      style: "currency",
+      currency: "RUB",
+      maximumFractionDigits: 0
+    }).format(value);
+
+    const money2 = value => new Intl.NumberFormat("ru-RU", {
+      style: "currency",
+      currency: "RUB",
+      maximumFractionDigits: 2
+    }).format(value);
+
+    function number(id) {
+      return Number(refs[id].value) || 0;
+    }
+
+    function discount(parkSize) {
+      if (parkSize >= 50) return 0.10;
+      if (parkSize >= 10) return 0.05;
+      return 0;
+    }
+
+    function calc(type) {
+      const parkSize = number("parkSize");
+      const cupsPerDay = number("cupsPerDay");
+      const milkShare = Math.max(0, Math.min(100, number("milkShare"))) / 100;
+      const blackShare = 1 - milkShare;
+      const avgPrice = number("priceAmericano") * blackShare + number("priceMilk") * milkShare;
+      const milkCost = number("milkPrice") / 1000 * number("milkDose");
+      const disc = discount(parkSize);
+
+      let basePrice, opex, blackCost, milkDrinkCost, fraud;
+      if (type === "std") {
+        basePrice = number("stdBasePrice");
+        opex = number("stdOpex");
+        blackCost = number("stdCoffeePrice") / 1000 * 18;
+        milkDrinkCost = blackCost + number("milkPrice") / 1000 * 200;
+        fraud = Math.max(0, Math.min(100, number("stdFraud"))) / 100;
+      } else {
+        basePrice = number("drxBasePrice");
+        opex = number("drxOpex");
+        blackCost = number("drxConcentratePrice") / 1000 * 30;
+        milkDrinkCost = number("drxConcentratePrice") / 1000 * 17 + milkCost;
+        fraud = 0;
+      }
+
+      const capex = basePrice * parkSize * (1 - disc);
+      const avgCost = blackCost * blackShare + milkDrinkCost * milkShare;
+      const margin = avgPrice - avgCost;
+      const monthlyCups = cupsPerDay * 30 * parkSize;
+      const fraudLoss = monthlyCups * avgPrice * fraud;
+      const profit = monthlyCups * margin - opex * parkSize - fraudLoss;
+      const payback = profit > 0 ? capex / profit : Infinity;
+      const yearExpense = (monthlyCups * avgCost + opex * parkSize + fraudLoss) * 12;
+
+      return { capex, avgCost, margin, monthlyCups, profit, payback, yearExpense, disc };
+    }
+
+    function setText(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    }
+
+    function setClassBySign(id, value) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.toggle("positive", value >= 0);
+      el.classList.toggle("negative", value < 0);
+    }
+
+    function renderModels() {
+      const grid = document.getElementById("model-grid");
+      grid.innerHTML = Object.values(models).map(model => `
+        <button class="model-card ${model.id === selectedModel ? "active" : ""}" type="button" data-model="${model.id}">
+          <span>
+            <strong>DrinkX ${model.name}</strong>
+            <em>${model.role}</em>
+          </span>
+          <p>${model.line}</p>
+          <p>${model.target}</p>
+          <div class="chips">${model.chips.map(chip => `<span class="chip">${chip}</span>`).join("")}</div>
+        </button>
+      `).join("");
+
+      grid.querySelectorAll("button").forEach(button => {
+        button.addEventListener("click", () => selectModel(button.dataset.model));
+      });
+
+      refs.model.innerHTML = Object.values(models)
+        .map(model => `<option value="${model.id}">DrinkX ${model.name}</option>`)
+        .join("");
+      refs.model.value = selectedModel;
+    }
+
+    function selectModel(id) {
+      selectedModel = id;
+      const model = models[id];
+      refs.model.value = id;
+      refs.drxBasePrice.value = model.price;
+      renderModels();
+      update();
+    }
+
+    function initChart() {
+      const ctx = document.getElementById("cashflow");
+      chart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: Array.from({ length: 49 }, (_, i) => i),
+          datasets: [
+            {
+              label: "Обычная кофемашина",
+              data: [],
+              borderColor: "oklch(74% 0.028 78)",
+              backgroundColor: "transparent",
+              borderWidth: 2,
+              pointRadius: 0,
+              tension: .18
+            },
+            {
+              label: "DrinkX",
+              data: [],
+              borderColor: "oklch(75% 0.12 150)",
+              backgroundColor: "transparent",
+              borderWidth: 3,
+              pointRadius: 0,
+              tension: .18
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: {
+            legend: {
+              labels: { color: "oklch(88% 0.055 86)", font: { family: "Geologica" } }
+            },
+            tooltip: {
+              callbacks: {
+                title: items => `Месяц ${items[0].label}`,
+                label: item => `${item.dataset.label}: ${money(item.parsed.y)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: "rgba(255,255,255,.06)" },
+              ticks: { color: "oklch(74% 0.028 78)", maxTicksLimit: 8 }
+            },
+            y: {
+              grid: { color: "rgba(255,255,255,.08)" },
+              ticks: {
+                color: "oklch(74% 0.028 78)",
+                callback: value => `${(value / 1000000).toFixed(1)}M`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function updateChart(std, drx) {
+      chart.data.datasets[0].data = Array.from({ length: 49 }, (_, i) => Math.round(std.profit * i - std.capex));
+      chart.data.datasets[1].data = Array.from({ length: 49 }, (_, i) => Math.round(drx.profit * i - drx.capex));
+      chart.update();
+    }
+
+    function update() {
+      const model = models[selectedModel];
+      const std = calc("std");
+      const drx = calc("drx");
+      const profitDiff = drx.profit - std.profit;
+      const paybackDiff = std.payback - drx.payback;
+      const threeYear = profitDiff * 36 - (drx.capex - std.capex);
+
+      setText("hero-model", `DrinkX ${model.name}`);
+      setText("m-profit", `${profitDiff >= 0 ? "+" : ""}${money(profitDiff)}`);
+      const paybackLabel = Number.isFinite(paybackDiff)
+        ? Math.abs(paybackDiff) < 0.05
+          ? "одинаково"
+          : `${paybackDiff >= 0 ? "быстрее" : "медленнее"} на ${Math.abs(paybackDiff).toFixed(1)} мес.`
+        : "проверьте прибыль";
+      setText("m-payback", paybackLabel);
+      setText("m-three", `${threeYear >= 0 ? "+" : ""}${money(threeYear)}`);
+      setClassBySign("m-profit", profitDiff);
+      setClassBySign("m-three", threeYear);
+
+      setText("r-capex", money(drx.capex));
+      setText("r-margin", money2(drx.margin));
+      setText("r-profit", money(drx.profit));
+      setText("r-payback", Number.isFinite(drx.payback) ? `${drx.payback.toFixed(1)} мес.` : "не окупается");
+      setClassBySign("r-profit", drx.profit);
+
+      setText("std-capex", money(std.capex));
+      setText("std-cost", money2(std.avgCost));
+      setText("std-margin", money2(std.margin));
+      setText("std-profit", money(std.profit));
+      setText("std-payback", Number.isFinite(std.payback) ? `${std.payback.toFixed(1)} мес.` : "не окупается");
+
+      setText("drx-card-title", `DrinkX ${model.name}`);
+      setText("drx-menu", model.milk);
+      setText("drx-concentrates", model.concentrates);
+      setText("drx-syrups", model.syrups);
+      setText("drx-position", model.position);
+
+      updateChart(std, drx);
+    }
+
+    function boot() {
+      [
+        "model", "parkSize", "cupsPerDay", "stdBasePrice", "drxBasePrice", "stdOpex", "drxOpex",
+        "priceAmericano", "priceMilk", "milkShare", "stdFraud", "stdCoffeePrice",
+        "drxConcentratePrice", "milkPrice", "milkDose"
+      ].forEach(id => refs[id] = document.getElementById(id));
+
+      renderModels();
+      initChart();
+      refs.model.addEventListener("change", event => selectModel(event.target.value));
+      Object.values(refs).forEach(el => {
+        if (el && el.id !== "model") el.addEventListener("input", update);
+      });
+      update();
+    }
+
+    boot();
+  </script>
+</body>
+</html>
